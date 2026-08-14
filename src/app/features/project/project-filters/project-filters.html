@@ -1,0 +1,121 @@
+<div class="filter-panel">
+  <form [formGroup]="filterForm" class="filter-form" (ngSubmit)="$event.preventDefault()">
+    <!-- Búsqueda de texto -->
+    <p-iconfield class="field-search">
+      <p-inputicon styleClass="pi pi-search" />
+      <input
+        type="text"
+        pInputText
+        formControlName="searchTerm"
+        placeholder="Buscar por código, nombre o descripción..."
+        class="w-full"
+      />
+    </p-iconfield>
+
+    <!-- Estado (del backend) -->
+    <p-select
+      [options]="[...statuses]"
+      formControlName="statusCode"
+      optionLabel="displayName"
+      optionValue="projectStatusId"
+      placeholder="Todos los estados"
+      [showClear]="true"
+      (onChange)="applyFilters()"
+      class="field-status"
+      styleClass="w-full"
+    />
+
+    <!-- Fechas de inicio -->
+    <div class="date-group">
+      <p-datepicker
+        formControlName="startDateFrom"
+        placeholder="Inicio desde"
+        [showIcon]="true"
+        iconDisplay="input"
+        dateFormat="yy-mm-dd"
+        (onSelect)="applyFilters()"
+        styleClass="w-full"
+      />
+      <p-datepicker
+        formControlName="startDateTo"
+        placeholder="Inicio hasta"
+        [showIcon]="true"
+        iconDisplay="input"
+        dateFormat="yy-mm-dd"
+        (onSelect)="applyFilters()"
+        styleClass="w-full"
+      />
+    </div>
+
+    <!-- Fechas de fin -->
+    <div class="date-group">
+      <p-datepicker
+        formControlName="endDateFrom"
+        placeholder="Fin desde"
+        [showIcon]="true"
+        iconDisplay="input"
+        dateFormat="yy-mm-dd"
+        (onSelect)="applyFilters()"
+        styleClass="w-full"
+      />
+      <p-datepicker
+        formControlName="endDateTo"
+        placeholder="Fin hasta"
+        [showIcon]="true"
+        iconDisplay="input"
+        dateFormat="yy-mm-dd"
+        (onSelect)="applyFilters()"
+        styleClass="w-full"
+      />
+    </div>
+
+    <!-- Ordenamiento (campos del backend) -->
+    <div class="sort-group">
+      <p-select
+        [options]="[...sortFields]"
+        formControlName="sortBy"
+        optionLabel="defaultLabel"
+        optionValue="field"
+        placeholder="Ordenar por"
+        (onChange)="applyFilters()"
+        styleClass="w-full"
+      />
+      <p-button
+        [icon]="sortDirectionIcon"
+        (onClick)="toggleSortDirection()"
+        [pTooltip]="sortDirectionLabel"
+        severity="secondary"
+        text
+        class="btn-sort-direction"
+      />
+    </div>
+
+    <!-- Tamaño de página (UI config) -->
+    <p-select
+      [options]="[...pageSizes]"
+      formControlName="size"
+      placeholder="Mostrar"
+      (onChange)="applyFilters()"
+      class="field-size"
+      styleClass="w-full"
+    />
+
+    <!-- Toggle archivados -->
+    <p-toggleswitch formControlName="archived" (onChange)="applyFilters()" class="toggle-archived">
+      <ng-template #handle let-checked="checked">
+        <i [class]="checked ? 'pi pi-bookmark-fill' : 'pi pi-bookmark'"></i>
+      </ng-template>
+    </p-toggleswitch>
+    <span class="archive-label">{{ isArchivedView ? 'Archivados' : 'Activos' }}</span>
+
+    <!-- Reset -->
+    <p-button
+      icon="pi pi-filter-slash"
+      label="Limpiar"
+      severity="danger"
+      (onClick)="onReset()"
+      [disabled]="loading"
+      class="btn-reset"
+    />
+  </form>
+</div>

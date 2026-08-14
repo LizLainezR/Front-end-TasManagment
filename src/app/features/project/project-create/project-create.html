@@ -1,0 +1,290 @@
+<div class="page-container">
+  <!-- Breadcrumb / Header -->
+  <div class="page-header">
+    <div class="breadcrumb">
+      <span class="breadcrumb-current">Nuevo Proyecto</span>
+    </div>
+    <h1 class="page-title">Crear Nuevo Proyecto</h1>
+    <p class="page-subtitle">Complete la información para registrar un nuevo proyecto en el sistema</p>
+  </div>
+
+  <!-- Card principal -->
+  <p-card styleClass="project-card">
+    <!-- Alertas -->
+    <div class="alerts-container">
+      @if (successMessage) {
+        <p-message 
+          severity="success" 
+          [text]="successMessage" 
+          styleClass="w-full alert-message"
+          [closable]="true"
+          (onClose)="successMessage = null">
+        </p-message>
+      }
+      @if (errorMessage) {
+        <p-message 
+          severity="error" 
+          [text]="errorMessage" 
+          styleClass="w-full alert-message"
+          [closable]="true"
+          (onClose)="errorMessage = null">
+        </p-message>
+      }
+    </div>
+
+    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="project-form">
+      
+      <!-- Sección: Información Básica -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-icon">
+            <i class="pi pi-info-circle"></i>
+          </div>
+          <div class="section-title-group">
+            <h3 class="section-title">Información Básica</h3>
+            <p class="section-description">Datos identificativos del proyecto</p>
+          </div>
+        </div>
+
+        <div class="form-grid two-columns">
+          <!-- Código -->
+          <div class="form-field">
+            <label for="code" class="field-label">
+              Código del Proyecto
+              <span class="required-indicator">*</span>
+            </label>
+            <div class="input-wrapper">
+              <i class="pi pi-tag field-icon"></i>
+              <input
+                id="code"
+                type="text"
+                pInputText
+                formControlName="code"
+                class="field-input"
+                placeholder="PROJ-2026-001"
+                [ngClass]="{ 'input-error': f['code'].invalid && f['code'].touched }"
+                (input)="onCodeInput($event)"
+              />
+            </div>
+            @if (f['code'].invalid && f['code'].touched) {
+              <div class="error-message">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>
+                  @if (f['code'].errors?.['required']) { El código es obligatorio }
+                  @if (f['code'].errors?.['pattern']) { Use mayúsculas, números y guiones }
+                  @if (f['code'].errors?.['minlength'] || f['code'].errors?.['maxlength']) { Entre 3 y 20 caracteres }
+                </span>
+              </div>
+            }
+            <small class="field-hint">Formato: PROJ-AAAA-NNN (ej: PROJ-2026-001)</small>
+          </div>
+
+          <!-- Nombre -->
+          <div class="form-field">
+            <label for="name" class="field-label">
+              Nombre del Proyecto
+              <span class="required-indicator">*</span>
+            </label>
+            <div class="input-wrapper">
+              <i class="pi pi-folder field-icon"></i>
+              <input
+                id="name"
+                type="text"
+                pInputText
+                formControlName="name"
+                class="field-input"
+                placeholder="Ej: Migración a Quarkus 3"
+                [ngClass]="{ 'input-error': f['name'].invalid && f['name'].touched }"
+              />
+            </div>
+            @if (f['name'].invalid && f['name'].touched) {
+              <div class="error-message">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>
+                  @if (f['name'].errors?.['required']) { El nombre es obligatorio }
+                  @if (f['name'].errors?.['minlength'] || f['name'].errors?.['maxlength']) { Entre 3 y 120 caracteres }
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Descripción (full width) -->
+        <div class="form-field full-width">
+          <label for="description" class="field-label">
+            Descripción
+            <span class="optional-badge">Opcional</span>
+          </label>
+          <textarea
+            id="description"
+            pTextarea
+            formControlName="description"
+            class="field-textarea"
+            rows="4"
+            placeholder="Describa el alcance, objetivos y contexto del proyecto..."
+            [ngClass]="{ 'input-error': f['description'].invalid && f['description'].touched }"
+          ></textarea>
+          <div class="field-footer">
+            @if (f['description'].invalid && f['description'].touched) {
+              <small class="error-text">Máximo 2000 caracteres</small>
+            }
+            <small class="char-counter" [class.warning]="(f['description'].value?.length || 0) > 1800">
+              {{ f['description'].value?.length || 0 }} / 2000
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <p-divider styleClass="section-divider"></p-divider>
+
+      <!-- Sección: Configuración -->
+      <div class="form-section">
+        <div class="section-header">
+          <div class="section-icon config">
+            <i class="pi pi-cog"></i>
+          </div>
+          <div class="section-title-group">
+            <h3 class="section-title">Configuración</h3>
+            <p class="section-description">Estado y fechas del proyecto</p>
+          </div>
+        </div>
+
+        <div class="form-grid three-columns">
+          <!-- Estado -->
+          <div class="form-field">
+            <label for="projectStatusCode" class="field-label">
+              Estado
+              <span class="required-indicator">*</span>
+            </label>
+            <p-select
+              id="projectStatusCode"
+              formControlName="projectStatusCode"
+              [options]="statusOptions"
+              optionLabel="displayName"
+              optionValue="code"
+              placeholder="Seleccione estado"
+              styleClass="field-select"
+              [loading]="statusLoading"
+              [ngClass]="{ 'input-error': f['projectStatusCode'].invalid && f['projectStatusCode'].touched }"
+            >
+              <ng-template let-status pTemplate="item">
+                <div class="status-option">
+                  <span class="status-dot" [class]="'status-' + status.code.toLowerCase()"></span>
+                  <span>{{ status.displayName }}</span>
+                </div>
+              </ng-template>
+            </p-select>
+            @if (f['projectStatusCode'].invalid && f['projectStatusCode'].touched) {
+              <div class="error-message">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>Seleccione un estado para el proyecto</span>
+              </div>
+            }
+          </div>
+
+          <!-- Fecha inicio -->
+          <div class="form-field">
+            <label for="startDate" class="field-label">
+              Fecha de Inicio
+              <span class="required-indicator">*</span>
+            </label>
+            <p-date-picker
+              id="startDate"
+              formControlName="startDate"
+              [showIcon]="true"
+              iconDisplay="input"
+              dateFormat="dd/mm/yy"
+              placeholder="DD/MM/AAAA"
+              styleClass="field-datepicker"
+              ngSkipHydration
+              [ngClass]="{ 'input-error': f['startDate'].invalid && f['startDate'].touched }"
+            ></p-date-picker>
+            @if (f['startDate'].invalid && f['startDate'].touched) {
+              <div class="error-message">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>La fecha de inicio es obligatoria</span>
+              </div>
+            }
+          </div>
+
+          <!-- Fecha fin -->
+          <div class="form-field">
+            <label for="endDate" class="field-label">
+              Fecha de Fin Estimada
+              <span class="optional-badge">Opcional</span>
+            </label>
+            <p-date-picker
+              id="endDate"
+              formControlName="endDate"
+              [showIcon]="true"
+              iconDisplay="input"
+              dateFormat="dd/mm/yy"
+              placeholder="DD/MM/AAAA"
+              styleClass="field-datepicker"
+              ngSkipHydration
+              [minDate]="f['startDate'].value"
+              [ngClass]="{ 'input-error': f['endDate'].invalid && f['endDate'].touched }"
+            ></p-date-picker>
+            @if (f['endDate'].errors?.['dateRange']) {
+              <div class="error-message">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>Debe ser posterior a la fecha de inicio</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline visual -->
+      <div class="timeline-preview" *ngIf="f['startDate'].value">
+        <div class="timeline-bar">
+          <div class="timeline-start">
+            <i class="pi pi-calendar"></i>
+            <span>{{ f['startDate'].value | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="timeline-line" [class.has-end]="f['endDate'].value">
+            <div class="timeline-progress"></div>
+          </div>
+          <div class="timeline-end" *ngIf="f['endDate'].value">
+            <i class="pi pi-flag"></i>
+            <span>{{ f['endDate'].value | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="timeline-end placeholder" *ngIf="!f['endDate'].value">
+            <i class="pi pi-clock"></i>
+            <span>Sin fecha de cierre</span>
+          </div>
+        </div>
+      </div>
+
+      <p-divider styleClass="section-divider"></p-divider>
+
+      <!-- Footer / Acciones -->
+      <div class="form-actions">
+        <div class="form-validation-hint">
+          <i class="pi pi-info-circle"></i>
+          <span>Los campos marcados con <span class="required-indicator">*</span> son obligatorios</span>
+        </div>
+        <div class="action-buttons">
+          <p-button
+            type="button"
+            label="Cancelar"
+            icon="pi pi-times"
+            severity="danger"
+            styleClass="btn-cancel"
+            (onClick)="onCancel()"
+            [disabled]="isSubmitting"
+          ></p-button>
+          <p-button
+            type="submit"
+            label="Crear Proyecto"
+            icon="pi pi-check"
+            severity="success"
+            styleClass="btn-submit"
+            [loading]="isSubmitting"
+            [disabled]="projectForm.invalid"
+          ></p-button>
+        </div>
+      </div>
+    </form>
+  </p-card>
+</div>

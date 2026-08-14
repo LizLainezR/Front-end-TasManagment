@@ -1,0 +1,79 @@
+<div class="project-list-container">
+  <p-toast></p-toast>
+  <p-confirmdialog></p-confirmdialog>
+
+  <div class="header flex justify-content-between align-items-center mb-3">
+    <p-button label="Nuevo Proyecto" icon="pi pi-plus" (onClick)="onCreate()"></p-button>
+  </div>
+
+  <app-project-filters
+    [statuses]="status"
+    [sortFields]="sortFields"
+    [loading]="loading"
+    (filterChange)="onFilterChange($event)"
+    (resetFilters)="onResetFilters()">
+  </app-project-filters>
+
+  <p-table
+    [value]="projects | slice:0"
+    [paginator]="true"
+    [rows]="currentFilter.size"
+    [totalRecords]="pagedResponse?.totalElements ?? 0"
+    [loading]="loading"
+    [lazy]="true"
+    (onLazyLoad)="onPageChange({ first: $event.first ?? 0, rows: $event.rows ?? 10 })"
+    [rowsPerPageOptions]="[5, 10, 20, 50, 100]"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} proyectos">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Inicio</th>
+        <th>Fin</th>
+        <th style="width: 8rem">Acciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-project>
+      <tr>
+        <td>{{ project.code }}</td>
+        <td>{{ project.name }}</td>
+        <td>{{ project.description || '—' }}</td>
+        <td>
+          <p-tag
+            [value]="project.statusDisplayName || project.statusCode"
+            [severity]="getStatusSeverity(project.statusCode)">
+          </p-tag>
+        </td>
+        <td>{{ formatDate(project.startDate) }}</td>
+        <td>{{ formatDate(project.endDate) }}</td>
+        <td>
+          <p-button
+            icon="pi pi-pencil"
+            severity="secondary"
+            [text]="true"
+            (onClick)="onEdit(project)"
+            pTooltip="Editar">
+          </p-button>
+          <p-button
+            [icon]="project.isArchived ? 'pi pi-refresh' : 'pi pi-archive'"
+            [severity]="project.isArchived ? 'success' : 'danger'"
+            [text]="true"
+            (onClick)="onToggleArchive(project)"
+            [pTooltip]="project.isArchived ? 'Restaurar' : 'Archivar'">
+          </p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="text-center">No se encontraron proyectos</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

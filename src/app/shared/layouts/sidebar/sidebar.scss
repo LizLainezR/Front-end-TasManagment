@@ -1,0 +1,352 @@
+  /* ============================================
+    SIDEBAR — Task Manager Professional
+    ============================================ */
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    width: var(--sidebar-width-expanded, 260px);
+    height: 100vh;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+
+    /* Scrollbar personalizada */
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 2px;
+    }
+
+    /* Estado colapsado */
+    &.collapsed {
+      width: var(--sidebar-width-collapsed, 70px);
+
+      .sidebar-header {
+        padding: 16px 12px;
+        justify-content: center;
+      }
+
+      .sidebar-brand {
+        .brand-text {
+          opacity: 0;
+          width: 0;
+          overflow: hidden;
+        }
+      }
+
+      .sidebar-close {
+        display: none;
+      }
+
+      .menu-text,
+      .arrow {
+        opacity: 0;
+        width: 0;
+        overflow: hidden;
+      }
+
+      .menu-header {
+        justify-content: center;
+        padding: 14px 0;
+      }
+
+      .menu-icon {
+        margin-right: 0;
+        font-size: 1.3rem;
+      }
+
+      .submenu {
+        display: none;
+      }
+    }
+  }
+
+  /* ============================================
+    HEADER — Brand + Close Button
+    ============================================ */
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+    transition: padding 0.35s ease;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+
+    .brand-icon {
+      font-size: 1.5rem;
+      color: #6366f1;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, width 0.25s ease;
+    }
+  }
+
+  /* Botón X para cerrar */
+  .sidebar-close {
+    width: 32px;
+    height: 32px;
+    color: #94a3b8;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+
+    .pi {
+      font-size: 0.9rem;
+    }
+  }
+
+  /* ============================================
+    NAVIGATION — Menu Items
+    ============================================ */
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 10px;
+  }
+
+  .menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .menu-item {
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    &.active {
+      background-color: rgba(99, 102, 241, 0.15);
+
+      .menu-header {
+        color: #818cf8;
+
+        .menu-icon {
+          color: #818cf8;
+        }
+      }
+    }
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 14px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    text-align: left;
+
+    &:hover {
+      color: #e2e8f0;
+    }
+  }
+
+  .menu-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .menu-icon {
+    font-size: 1.1rem;
+    color: #64748b;
+    flex-shrink: 0;
+    transition: color 0.2s ease, margin 0.35s ease, font-size 0.35s ease;
+  }
+
+  .menu-text {
+    white-space: nowrap;
+    transition: opacity 0.25s ease, width 0.25s ease;
+  }
+
+  /* Flecha de submenu */
+  .arrow {
+    font-size: 0.75rem;
+    color: #64748b;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+
+    &.rotate {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* ============================================
+    SUBMENU
+    ============================================ */
+
+  .submenu {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 4px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: slideDown 0.25s ease;
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  .submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 400;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+
+    &.active-submenu {
+      background-color: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      font-weight: 600;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 3px;
+        height: 20px;
+        background: #818cf8;
+        border-radius: 0 3px 3px 0;
+      }
+    }
+  }
+
+  /* ============================================
+    LOADING STATE
+    ============================================ */
+
+  .sidebar-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    color: #475569;
+
+    .pi-spinner {
+      font-size: 1.5rem;
+    }
+  }
+
+  /* ============================================
+    RESPONSIVE — Mobile Drawer
+    ============================================ */
+
+  @media (max-width: 991px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s ease;
+
+      &.mobile-open {
+        transform: translateX(0);
+      }
+
+      /* Overlay oscuro cuando el sidebar está abierto en móvil */
+      &::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        z-index: -1;
+      }
+
+      &.mobile-open::after {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  /* ============================================
+    TOOLTIP CUSTOM (para modo colapsado)
+    ============================================ */
+
+  ::ng-deep .sidebar-tooltip {
+    .p-tooltip-text {
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    &.p-tooltip-right {
+      .p-tooltip-arrow {
+        border-right-color: #1e293b;
+      }
+    }
+  }

@@ -1,0 +1,115 @@
+<header class="navbar">
+  <div class="navbar-left">
+    <!-- ✅ TOGGLE DEL SIDEBAR (movido aquí desde el sidebar) -->
+    <button
+      pButton
+      type="button"
+      [icon]="menuService.collapsed() ? 'pi pi-bars' : 'pi pi-times'"
+      class="p-button-text p-button-rounded sidebar-toggle"
+      (click)="toggleSidebar()"
+      [pTooltip]="menuService.collapsed() ? 'Expandir menú' : 'Colapsar menú'"
+      tooltipPosition="bottom"
+    ></button>
+
+    <!-- Mobile toggle (solo visible en móvil) -->
+    <button
+      pButton
+      type="button"
+      icon="pi pi-bars"
+      class="p-button-text p-button-rounded mobile-toggle"
+      (click)="toggleMobileSidebar()"
+    ></button>
+
+    <!-- <h2 class="navbar-title">Task Manager</h2> -->
+
+    <button
+      pButton
+      type="button"
+      class="p-button-text search-trigger"
+      (click)="openSearch()"
+      pTooltip="Buscar (Ctrl+K)"
+      tooltipPosition="bottom"
+    >
+      <i class="pi pi-search"></i>
+      <span class="search-text">Buscar...</span>
+      <kbd class="search-shortcut">Ctrl K</kbd>
+    </button>
+  </div>
+
+  <div class="navbar-right">
+    <!-- ... resto igual: notificaciones, usuario, etc. ... -->
+    <button
+      pButton
+      type="button"
+      icon="pi pi-bell"
+      class="p-button-text p-button-rounded notification-btn"
+      pTooltip="Notificaciones"
+      tooltipPosition="bottom"
+    >
+      <span class="badge">3</span>
+    </button>
+
+    <button
+      pButton
+      type="button"
+      class="p-button-text user-trigger"
+      (click)="toggleUserDropdown($event)"
+    >
+      <div class="user-avatar-navbar">
+        <span class="user-initials">L</span>
+      </div>
+      <span class="username">{{ username }}</span>
+      <i class="pi pi-chevron-down"></i>
+    </button>
+
+    <p-popover
+      #userPopover
+      [style]="{ width: '240px' }"
+      styleClass="user-popover"
+    >
+      <div class="user-dropdown">
+        <div class="dropdown-header">
+          <div class="user-avatar-large">
+            <span class="user-initials-lg">L</span>
+          </div>
+          <div class="user-details">
+            <span class="user-name">{{ username }}</span>
+            <span class="user-email">lizlainez@taskmanager.com</span>
+          </div>
+        </div>
+
+        <p-divider styleClass="dropdown-divider"></p-divider>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-user"
+          label="Mi Perfil"
+          class="p-button-text p-button-sm dropdown-item"
+          (click)="userPopover.hide()"
+        ></button>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-cog"
+          label="Configuración"
+          class="p-button-text p-button-sm dropdown-item"
+          (click)="userPopover.hide()"
+        ></button>
+
+        <p-divider styleClass="dropdown-divider"></p-divider>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-sign-out"
+          label="Cerrar Sesión"
+          class="p-button-text p-button-sm dropdown-item logout"
+          severity="danger"
+          (click)="logout()"
+        ></button>
+      </div>
+    </p-popover>
+  </div>
+</header>

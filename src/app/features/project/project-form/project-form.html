@@ -1,0 +1,199 @@
+    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="project-form p-fluid">
+        <p-card [header]="isEditMode ? 'Editar Proyecto' : 'Nuevo Proyecto'">
+            <div class="col-12 mb-2">
+            <h4 class="text-sm font-medium text-secondary uppercase tracking-wide">
+                Información general
+            </h4>
+            <p-divider />
+        </div>
+
+        <div class="field col-12 md:col-6" *ngIf="!isEditMode">
+            <label for="code">Código <span class="text-red-500">*</span></label>
+            <p-iconField iconPosition="left">
+                        <p-inputIcon styleClass="pi pi-qrcode" />
+                        <input
+                        id="code"
+                        type="text"
+                        pInputText
+                        formControlName="code"
+                        (input)="onCodeInput($event)"
+                        placeholder="PROY-001"
+                        [ngClass]="{ 'ng-invalid ng-dirty': codeCtrl.invalid && codeCtrl.touched }"
+                        maxlength="20"
+                    />
+            </p-iconField>
+            <small 
+                    class="p-error block mt-1" 
+                    *ngIf="codeCtrl.invalid && codeCtrl.touched">
+                    <i class="pi pi-exclamation-circle mr-1"></i>
+                    {{ getCodeError() }}
+                    </small>
+
+                </div>
+
+        <div class="field col-12 md:col-6" *ngIf="isEditMode">
+            <label for="code-readonly">Código</label>
+            <p-iconField iconPosition="left">
+                <p-inputIcon styleClass="pi pi-qrcode" />
+                <input
+                        id="code-readonly"
+                        type="text"
+                        pInputText
+                        [value]="projectForm.getRawValue().code"
+                        disabled
+                        class="surface-100"
+                    />
+            </p-iconField>
+            <small class="text-secondary">El código no se puede modificar en modo edición</small>
+        </div>
+
+        <div class="field col-12" [class.md:col-6]="!isEditMode">
+            <label for="name">Nombre <span class="text-red-500">*</span></label>
+            <p-iconField iconPosition="left">
+                <p-inputIcon styleClass="pi pi-folder" />
+                <input
+                id="name"
+                type="text"
+                pInputText
+                formControlName="name"
+                placeholder="Nombre del proyecto"
+                [ngClass]="{ 'ng-invalid ng-dirty': nameCtrl.invalid && nameCtrl.touched }"
+                maxlength="120"
+            />
+            </p-iconField>
+            <small 
+                class="p-error block mt-1" 
+                *ngIf="nameCtrl.invalid && nameCtrl.touched">
+                <i class="pi pi-exclamation-circle mr-1"></i>
+                {{ getNameError() }}
+                </small>
+            </div>
+            <div class="field col-12">
+            <label for="description">Descripción</label>
+            <textarea
+                id="description"
+                pTextarea
+                formControlName="description"
+                rows="4"
+                [autoResize]="true"
+                placeholder="Describe el alcance y objetivos del proyecto..."
+                maxlength="2000"
+                class="w-full"
+                ></textarea>
+                <small class="text-secondary block text-right mt-1">
+                    {{ descriptionLength }} / 2000
+                </small>
+        </div>
+
+        <div class="col-12 mb-2 mt-2">
+            <h4 class="text-sm font-medium text-secondary uppercase tracking-wide">
+                    Configuración y fechas
+            </h4>
+            <p-divider />
+        </div>
+
+        <div class="field col-12 md:col-4">
+            <label for="status">Estado <span class="text-red-500">*</span></label>
+            <p-select
+                id="status"
+                [options]="statuses"
+                formControlName="projectStatusCode"
+                optionLabel="displayName"
+                optionValue="projectStatusCode"
+                placeholder="Seleccione un estado"
+                [ngClass]="{ 'ng-invalid ng-dirty': statusCtrl.invalid && statusCtrl.touched }"
+                styleClass="w-full"
+                appendTo="body"
+                [showClear]="!isEditMode"
+            >
+            <ng-template let-status pTemplate="item">
+                <div class="flex align-items-center gap-2">
+                    <i class="pi pi-circle-fill" 
+                            [style.color]="getStatusColor(status.projectStatusCode)"></i>
+                    <span>{{ status.displayName }}</span>
+                </div>
+            </ng-template>
+            </p-select>
+            <small 
+                class="p-error block mt-1" 
+            *ngIf="statusCtrl.invalid && statusCtrl.touched">
+            <i class="pi pi-exclamation-circle mr-1"></i>
+            Estado requerido
+            </small>
+        </div>
+
+        <!-- Start Date -->
+        <div class="field col-12 md:col-4">
+            <label for="startDate">Fecha de inicio <span class="text-red-500">*</span></label>
+            <p-datepicker
+            id="startDate"
+            formControlName="startDate"
+            [showIcon]="true"
+            iconDisplay="input"
+            dateFormat="yy-mm-dd"
+            styleClass="w-full"
+            appendTo="body"
+            [minDate]="today"
+            [ngClass]="{ 'ng-invalid ng-dirty': startDateCtrl.invalid && startDateCtrl.touched }"
+            ></p-datepicker>
+            <small 
+            class="p-error block mt-1" 
+            *ngIf="startDateCtrl.invalid && startDateCtrl.touched">
+            <i class="pi pi-exclamation-circle mr-1"></i>
+            Fecha de inicio requerida
+            </small>
+        </div>
+
+        <!-- End Date -->
+        <div class="field col-12 md:col-4">
+            <label for="endDate">Fecha de fin</label>
+            <p-datepicker
+            id="endDate"
+            formControlName="endDate"
+            [showIcon]="true"
+            iconDisplay="input"
+            dateFormat="yy-mm-dd"
+            styleClass="w-full"
+            appendTo="body"
+            [minDate]="startDateCtrl.value"
+            [ngClass]="{ 'ng-invalid ng-dirty': projectForm.hasError('dateRange') }"
+            ></p-datepicker>
+            <small 
+            class="p-error block mt-1" 
+            *ngIf="projectForm.hasError('dateRange')">
+            <i class="pi pi-exclamation-circle mr-1"></i>
+            La fecha de fin no puede ser anterior a la de inicio
+            </small>
+        </div>
+
+
+        <p-message
+        *ngIf="errorMessage"
+        severity="error"
+        [text]="errorMessage"
+        styleClass="w-full mt-3"
+        [closable]="true"
+        (onClose)="errorMessage = null"
+        ></p-message>
+
+        <!-- Form actions -->
+        <div class="flex justify-content-end gap-2 mt-4 pt-3 border-top-1 surface-border">
+        <p-button
+            type="button"
+            label="Cancelar"
+            severity="secondary"
+            icon="pi pi-times"
+            (onClick)="onCancel()"
+            [text]="true"
+        ></p-button>
+        <p-button
+            type="submit"
+            [label]="isEditMode ? 'Actualizar proyecto' : 'Crear proyecto'"
+            [icon]="isEditMode ? 'pi pi-check' : 'pi pi-plus'"
+            [loading]="isSubmitting"
+            [disabled]="projectForm.pristine && isEditMode"
+        ></p-button>
+        </div>
+
+    </p-card>
+    </form>
